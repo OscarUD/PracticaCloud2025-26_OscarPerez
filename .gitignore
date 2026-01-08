@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+awsenv/
+
+# Base de datos local (shelve)
+aws_resources.db
+aws_resources.db.bak
+aws_resources.db.dir
+aws_resources.db.dat
+*.db
+*.bak
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# AWS credentials (¡NUNCA subir!)
+.env
+*.pem
+credentials
+config
+
+# Logs
+*.log

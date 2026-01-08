@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Inventory Dashboard</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .search-box::before {
+            content: "🔍";
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-card h3 {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: normal;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .stat-card.danger .value { color: var(--danger); }
+        .stat-card.warning .value { color: var(--warning); }
+        .stat-card.success .value { color: var(--success); }
+
+        .table-container {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 16px 20px;
+            text-align: left;
+        }
+
+        th {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        tr:not(:last-child) td {
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover td {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .store-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .stock-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .stock-ok { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+        .stock-low { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .stock-out { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .loading .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .api-info {
+            background: var(--bg-secondary);
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .api-info code {
+            background: var(--bg-card);
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.8rem; }
+            .controls { flex-direction: column; }
+            .search-box { min-width: 100%; }
+            th, td { padding: 12px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📊 Inventory Dashboard</h1>
+        <p>Sistema de gestión de inventario serverless con AWS</p>
+    </header>
+
+    <div class="container">
+        <div class="api-info">
+            <span>🔗 API Endpoint:</span>
+            <code id="api-endpoint">{{API_ENDPOINT}}</code>
+        </div>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Buscar por tienda o producto...">
+            </div>
+            <select class="btn btn-secondary" id="storeFilter">
+                <option value="">🏪 Todas las tiendas</option>
+            </select>
+            <button class="btn btn-primary" onclick="loadInventory()">
+                🔄 Actualizar
+            </button>
+        </div>
+
+        <div class="stats" id="stats">
+            <div class="stat-card">
+                <h3>📦 Total Productos</h3>
+                <div class="value" id="totalItems">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>🏪 Tiendas</h3>
+                <div class="value" id="totalStores">-</div>
+            </div>
+            <div class="stat-card success">
+                <h3>✅ En Stock</h3>
+                <div class="value" id="inStock">-</div>
+            </div>
+            <div class="stat-card danger">
+                <h3>⚠️ Sin Stock</h3>
+                <div class="value" id="outOfStock">-</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div id="content">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Cargando inventario...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>🚀 Dashboard Serverless | AWS Lambda + DynamoDB + API Gateway + S3</p>
+        <p>Práctica Cloud Computing 2025-26</p>
+    </footer>
+
+    <script>
+        // Configuración de la API
+        const API_ENDPOINT = '{{API_ENDPOINT}}';
+        
+        let allItems = [];
+
+        async function loadInventory() {
+            const contentDiv = document.getElementById('content');
+            const storeFilter = document.getElementById('storeFilter').value;
+            
+            contentDiv.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Cargando inventario...</p>
+                </div>
+            `;
+
+            try {
+                // Construir URL según filtro
+                let url = `${API_ENDPOINT}/items`;
+                if (storeFilter) {
+                    url = `${API_ENDPOINT}/items/${encodeURIComponent(storeFilter)}`;
+                }
+
+                console.log('Fetching:', url);
+                
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                console.log('Data received:', data);
+                
+                allItems = data.items || [];
+                
+                updateStats(allItems);
+                updateStoreFilter(allItems);
+                renderTable(allItems);
+
+            } catch (error) {
+                console.error('Error:', error);
+                contentDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ Error al cargar datos</h3>
+                        <p>${error.message}</p>
+                        <p style="margin-top: 10px; font-size: 0.9rem;">
+                            Verifica que la API esté desplegada y accesible.<br>
+                            Endpoint: <code>${API_ENDPOINT}</code>
+                        </p>
+                    </div>
+                `;
+            }
+        }
+
+        function updateStats(items) {
+            const stores = new Set(items.map(i => i.Store));
+            const inStock = items.filter(i => i.Count > 0).length;
+            const outOfStock = items.filter(i => i.Count === 0).length;
+
+            document.getElementById('totalItems').textContent = items.length;
+            document.getElementById('totalStores').textContent = stores.size;
+            document.getElementById('inStock').textContent = inStock;
+            document.getElementById('outOfStock').textContent = outOfStock;
+        }
+
+        function updateStoreFilter(items) {
+            const stores = [...new Set(items.map(i => i.Store))].sort();
+            const select = document.getElementById('storeFilter');
+            const currentValue = select.value;
+            
+            // Mantener la opción "Todas"
+            select.innerHTML = '<option value="">🏪 Todas las tiendas</option>';
+            
+            stores.forEach(store => {
+                const option = document.createElement('option');
+                option.value = store;
+                option.textContent = `🏬 ${store}`;
+                if (store === currentValue) {
+                    option.selected = true;
+                }
+                select.appendChild(option);
+            });
+        }
+
+        function renderTable(items) {
+            const contentDiv = document.getElementById('content');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            // Filtrar por búsqueda
+            let filteredItems = items;
+            if (searchTerm) {
+                filteredItems = items.filter(item => 
+                    item.Store.toLowerCase().includes(searchTerm) ||
+                    item.Item.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            if (filteredItems.length === 0) {
+                contentDiv.innerHTML = `
+                    <div class="empty">
+                        <div class="empty-icon">📭</div>
+                        <h3>No hay datos disponibles</h3>
+                        <p>Sube un archivo CSV al bucket de S3 para ver el inventario.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Ordenar por tienda y luego por item
+            filteredItems.sort((a, b) => {
+                if (a.Store !== b.Store) return a.Store.localeCompare(b.Store);
+                return a.Item.localeCompare(b.Item);
+            });
+
+            let tableHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>🏪 Tienda</th>
+                            <th>📦 Producto</th>
+                            <th>📊 Stock</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            filteredItems.forEach(item => {
+                const stockClass = item.Count === 0 ? 'stock-out' : 
+                                   item.Count < 10 ? 'stock-low' : 'stock-ok';
+                const statusText = item.Count === 0 ? '❌ Sin Stock' :
+                                   item.Count < 10 ? '⚠️ Stock Bajo' : '✅ Disponible';
+
+                tableHTML += `
+                    <tr>
+                        <td><span class="store-badge">${item.Store}</span></td>
+                        <td>${item.Item}</td>
+                        <td><span class="stock-badge ${stockClass}">${item.Count}</span></td>
+                        <td>${statusText}</td>
+                    </tr>
+                `;
+            });
+
+            tableHTML += '</tbody></table>';
+            contentDiv.innerHTML = tableHTML;
+        }
+
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', () => {
+            renderTable(allItems);
+        });
+
+        document.getElementById('storeFilter').addEventListener('change', () => {
+            loadInventory();
+        });
+
+        // Cargar datos al inicio
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mostrar el endpoint real
+            document.getElementById('api-endpoint').textContent = API_ENDPOINT;
+            loadInventory();
+        });
+
+        // Auto-refresh cada 30 segundos
+        setInterval(loadInventory, 30000);
+    </script>
+</body>
+</html>
