@@ -38,11 +38,21 @@ pip install -r requirements.txt
 
 ### 3. Configurar credenciales
 
-Copia el archivo de ejemplo y edítalo con tus credenciales, no te olvides del archivo *credentials* que tienes que tener en C:\Users\TU_USUARIO\.aws:
+Crear el archivo .env y edítalo con tus credenciales (puedes copiar la pantilla de abajo), no te olvides del archivo *credentials* que tienes que tener en C:\Users\TU_USUARIO\.aws:
 
-```bash
-cp .env
+.env
 ```
+# Configuración de credenciales AWS
+
+[default]
+aws_access_key_id=
+aws_secret_access_key=
+aws_session_token=
+aws_default_region=us-east-1
+
+# Email para notificaciones SNS de stock bajo Escriba su email aqui:
+NOTIFICATION_EMAIL=Email
+'''
 
 Edita `.env` con tus credenciales de AWS Academy:
 
